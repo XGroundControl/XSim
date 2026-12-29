@@ -1,0 +1,26 @@
+{
+  "coreRosIp": "127.0.0.1",
+  "experimentCommitId": "swarm-commit",
+  "experimentName": "swarm",
+  "experimentResourceId": "swarm",
+  "localizationOffset": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+  },
+  "runMode": "simulation",
+  "scene": {
+    "asset": "yard",
+    "simulator": "xsim"
+  },
+  "sessionId": "session-parity",
+  "simulation": {
+    "simulatorHostname": "localhost",
+    "rosMasterUri": "http://127.0.0.1:11311",
+    "rosIp": "127.0.0.1"
+  },
+  "targetId": "local",
+  "visualizationTopics": [],
+  "worldBoundary": null,
+  "robots": []
+}

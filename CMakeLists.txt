@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.16)
+project(xsim LANGUAGES CXX)
+if(XSIM_TESTS)
+  enable_testing()
+endif()
+add_subdirectory(src/xsim)

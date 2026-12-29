@@ -1,0 +1,1 @@
+Standalone CMake xsim server; ROS packages are dependencies. No sync-runtime Host dependency.

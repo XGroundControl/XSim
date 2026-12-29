@@ -1,0 +1,138 @@
+{
+  "schema": "xgc.interfaces.v1",
+  "owner": "xsim",
+  "provides": [],
+  "consumes": [
+    {
+      "id": "chassis.headers",
+      "major": 1,
+      "owner": "xgc-chassis-hold",
+      "minimum": "libxgc-chassis-hold-dev",
+      "phases": [
+        "build"
+      ],
+      "surface": "headers",
+      "install": "none",
+      "release": "rebuild",
+      "callsite": "src/xsim/core/world.hpp",
+      "test": "tests/chassis_hold_test.cpp",
+      "producer_output": "libxgc-chassis-hold-dev",
+      "ci_input": true,
+      "requires": true
+    },
+    {
+      "id": "chassis.shared",
+      "major": 1,
+      "owner": "xgc-chassis-hold",
+      "minimum": "libxgc-chassis-hold2",
+      "phases": [
+        "runtime"
+      ],
+      "surface": "abi",
+      "install": "required",
+      "release": "verify",
+      "callsite": "src/xsim/core/world.hpp",
+      "test": "tests/chassis_hold_test.cpp"
+    },
+    {
+      "id": "math.control",
+      "major": 1,
+      "owner": "xgc-math",
+      "minimum": "libxgc-math-control-dev",
+      "phases": [
+        "build"
+      ],
+      "surface": "headers",
+      "install": "none",
+      "release": "rebuild",
+      "callsite": "src/xsim/models/vehicle_model.hpp",
+      "test": "tests/world_latest_exception_test.cpp",
+      "producer_output": "libxgc-math-control-dev",
+      "ci_input": true,
+      "requires": true
+    },
+    {
+      "id": "math.geometry",
+      "major": 1,
+      "owner": "xgc-math",
+      "minimum": "libxgc-math-geometry-dev",
+      "phases": [
+        "build"
+      ],
+      "surface": "headers",
+      "install": "none",
+      "release": "rebuild",
+      "callsite": "src/xsim/models/vehicle_model.hpp",
+      "test": "tests/experiment_test.cpp",
+      "producer_output": "libxgc-math-geometry-dev",
+      "ci_input": true,
+      "requires": true
+    },
+    {
+      "id": "math.scene",
+      "major": 1,
+      "owner": "xgc-math",
+      "minimum": "libxgc-math-scene-dev",
+      "phases": [
+        "build"
+      ],
+      "surface": "headers",
+      "install": "none",
+      "release": "rebuild",
+      "callsite": "src/xsim/sensors/scene_document.hpp",
+      "test": "tests/sensing_test.cpp",
+      "producer_output": "libxgc-math-scene-dev",
+      "ci_input": true,
+      "requires": true
+    },
+    {
+      "id": "xrpc.http-headers",
+      "major": 2,
+      "owner": "xgc-xrpc",
+      "minimum": "libxgc-xrpc-dev",
+      "phases": [
+        "build"
+      ],
+      "surface": "headers",
+      "install": "none",
+      "release": "rebuild",
+      "callsite": "src/xsim/io/native_rpc/server.hpp",
+      "test": "tests/experiment_test.cpp",
+      "producer_output": "libxgc-xrpc-dev",
+      "ci_input": true,
+      "requires": true
+    },
+    {
+      "id": "xrpc.http-shared",
+      "major": 2,
+      "owner": "xgc-xrpc",
+      "minimum": "libxgc-xrpc3",
+      "phases": [
+        "runtime"
+      ],
+      "surface": "abi",
+      "install": "required",
+      "release": "verify",
+      "callsite": "src/xsim/io/native_rpc/server.hpp",
+      "test": "tests/experiment_test.cpp"
+    },
+    {
+      "id": "ros1.geometry.noetic",
+      "major": 1,
+      "owner": "xgc-ros-msgs",
+      "minimum": "ros-noetic-xgc-geometry-msgs",
+      "phases": [
+        "build",
+        "schema"
+      ],
+      "surface": "schema",
+      "install": "none",
+      "release": "rebuild",
+      "callsite": "src/xsim/io/ros/runtime.cpp",
+      "test": ".xgc2/scripts/check_installed_packages.sh",
+      "producer_output": "ros-noetic-xgc-geometry-msgs",
+      "ci_input": true,
+      "requires": true
+    }
+  ]
+}

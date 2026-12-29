@@ -1,0 +1,5 @@
+// SPDX-License-Identifier: LicenseRef-XGC-NonCommercial-1.0
+#pragma once
+namespace xsim::lidar {
+inline constexpr const char* first_return_glsl=R"LIDAR(@KERNEL_SOURCE@)LIDAR";
+}

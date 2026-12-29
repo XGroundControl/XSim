@@ -1,0 +1,143 @@
+{
+  "coreRosIp": "127.0.0.1",
+  "experimentCommitId": "swarm-commit",
+  "experimentName": "swarm",
+  "experimentResourceId": "swarm",
+  "localizationOffset": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+  },
+  "runMode": "simulation",
+  "scene": {
+    "asset": "yard",
+    "simulator": "xsim",
+    "parameters": {
+      "modelStepMs": 1,
+      "outputPeriodMs": 5,
+      "commandPollMs": 5,
+      "telemetryRatesHz": {
+        "localization": 125,
+        "imu": 100,
+        "imu_raw": 30
+      }
+    }
+  },
+  "sessionId": "example-three-bodies",
+  "simulation": {
+    "simulatorHostname": "localhost",
+    "rosMasterUri": "http://127.0.0.1:11311",
+    "rosIp": "127.0.0.1"
+  },
+  "targetId": "local",
+  "visualizationTopics": [],
+  "worldBoundary": null,
+  "robots": [
+    {
+      "slotId": "air-1",
+      "kind": "px4_multirotor",
+      "namespace": "/uav1",
+      "source": "simulation",
+      "derived": {
+        "modelId": "fs150"
+      },
+      "profile": {
+        "id": "px4-multirotor.xsim.ros",
+        "parameters": {
+          "namespace": "/uav1",
+          "localization_pose_topic": "/uav1/pose",
+          "localization_twist_topic": "/uav1/twist"
+        }
+      },
+      "binding": {
+        "id": "air-1",
+        "namespace": "/uav1",
+        "applyModelDynamics": true,
+        "executionHost": {
+          "kind": "station"
+        },
+        "initialPose": {
+          "x": 0,
+          "y": 0,
+          "z": 0.0,
+          "yaw": 0
+        },
+        "simulationSensors": {
+          "simpleLidar": {
+            "enabled": true,
+            "mode": "raycast",
+            "rateHz": 10
+          }
+        }
+      }
+    },
+    {
+      "slotId": "scout-1",
+      "kind": "scout_mini",
+      "namespace": "/ugv1",
+      "source": "simulation",
+      "derived": {
+        "modelId": "scout-mini"
+      },
+      "profile": {
+        "id": "scout-mini.xsim.ros",
+        "parameters": {
+          "namespace": "/ugv1",
+          "localization_pose_topic": "/ugv1/pose",
+          "localization_twist_topic": "/ugv1/twist"
+        }
+      },
+      "binding": {
+        "id": "scout-1",
+        "namespace": "/ugv1",
+        "applyModelDynamics": true,
+        "executionHost": {
+          "kind": "station"
+        },
+        "initialPose": {
+          "x": 2,
+          "y": 1,
+          "z": 0,
+          "yaw": 0
+        },
+        "simulationSensors": {
+          "simpleLidar": false
+        }
+      }
+    },
+    {
+      "slotId": "mecanum-1",
+      "kind": "mecanum_ugv",
+      "namespace": "/mecanum1",
+      "source": "simulation",
+      "derived": {
+        "modelId": "mecanum-ugv"
+      },
+      "profile": {
+        "id": "mecanum-ugv.xsim.ros",
+        "parameters": {
+          "namespace": "/mecanum1",
+          "localization_pose_topic": "/mecanum1/pose",
+          "localization_twist_topic": "/mecanum1/twist"
+        }
+      },
+      "binding": {
+        "id": "mecanum-1",
+        "namespace": "/mecanum1",
+        "applyModelDynamics": true,
+        "executionHost": {
+          "kind": "station"
+        },
+        "initialPose": {
+          "x": -2,
+          "y": -1,
+          "z": 0,
+          "yaw": 0
+        },
+        "simulationSensors": {
+          "simpleLidar": false
+        }
+      }
+    }
+  ]
+}

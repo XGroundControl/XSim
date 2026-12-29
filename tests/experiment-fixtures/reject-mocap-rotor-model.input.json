@@ -1,0 +1,82 @@
+{
+  "coreRosIp": "127.0.0.1",
+  "experimentCommitId": "swarm-commit",
+  "experimentName": "swarm",
+  "experimentResourceId": "swarm",
+  "localizationOffset": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+  },
+  "runMode": "simulation",
+  "scene": {
+    "asset": "yard",
+    "simulator": "xsim"
+  },
+  "sessionId": "session-parity",
+  "simulation": {
+    "simulatorHostname": "localhost",
+    "rosMasterUri": "http://127.0.0.1:11311",
+    "rosIp": "127.0.0.1"
+  },
+  "targetId": "local",
+  "visualizationTopics": [],
+  "worldBoundary": null,
+  "robots": [
+    {
+      "slotId": "rotor",
+      "kind": "px4_multirotor",
+      "name": "Mocap Rotor 01",
+      "namespace": "/uav9",
+      "binding": {
+        "id": "rotor",
+        "namespace": "/uav9",
+        "hybridSource": "simulation",
+        "applyModelDynamics": true,
+        "initialPose": {
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "yaw": 0
+        },
+        "runtimeParameters": {},
+        "executionHost": {
+          "kind": "station"
+        },
+        "simulationSensors": {
+          "simpleLidar": false
+        },
+        "px4": {
+          "imageSimulationEnabled": false
+        },
+        "source": {
+          "kind": "asset",
+          "ref": {
+            "domain": "robot",
+            "resourceId": "asset-0",
+            "branch": "main"
+          }
+        }
+      },
+      "profile": {
+        "id": "px4.mocap-rotor.ros1.v1",
+        "parameters": {}
+      },
+      "derived": {
+        "modelId": "mocap_rotor"
+      },
+      "physicalBinding": {
+        "assetId": "asset-0",
+        "assetCommitId": "asset-0-commit",
+        "asset": {
+          "name": "Mocap Rotor 01",
+          "kind": "px4_multirotor",
+          "profileId": "px4.mocap-rotor.ros1.v1",
+          "px4": {
+            "modelId": "mocap_rotor"
+          }
+        }
+      }
+    }
+  ]
+}

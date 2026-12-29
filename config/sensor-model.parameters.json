@@ -1,0 +1,17 @@
+{
+  "modelStepMs": 1,
+  "outputPeriodMs": 5,
+  "telemetryRatesHz": {"imu_raw": 200, "imu": 100, "localization": 100},
+  "sensorModel": {
+    "seed": 73,
+    "accelBias": [0.01, -0.02, 0.03],
+    "gyroBias": [0.001, 0, -0.002],
+    "accelStd": [0.04, 0.04, 0.06],
+    "gyroStd": [0.003, 0.003, 0.003],
+    "mocapPositionStd": [0.001, 0.001, 0.002],
+    "mocapRotationStd": [0.002, 0.002, 0.003],
+    "mocapDelayMs": 15,
+    "mocapDropProbability": 0.02,
+    "mavrosVelocityChildFrame": true
+  }
+}

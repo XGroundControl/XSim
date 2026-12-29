@@ -1,0 +1,52 @@
+schema: xgc2.product.v1
+id: xsim
+name: XSim
+version: 1.4.0-11
+kind: ros1-apt
+summary: Standalone ECS world with original FS150/Scout/Mecanum ROS interfaces and CPU sensing.
+ros:
+  distro: noetic
+  packages: []
+apt:
+  depends:
+  - ros-noetic-roscpp
+  - ros-noetic-mavros-msgs
+  - ros-noetic-rosgraph-msgs
+  - libxgc-xrpc3 (>= 0.2.1-9~focal)
+  - libxgc-chassis-hold2 (>= 0.2.0-6~focal)
+  - ros-noetic-xgc-geometry-msgs (>= 2.0.0-4)
+  distribution: focal
+  install:
+  - xgc-sim
+  packages:
+  - xgc-sim
+usage:
+  install: sudo apt install xgc-sim
+  notes: Source Noetic before direct CLI use. Inspect --describe or check the sample with --validate --experiment-stdin.
+    Use --measure-ms to collect server counters over a bounded run. Pass the verbatim flat frozen Session through --experiment-stdin with explicit
+    --run-id, --socket and --target-id bindings; sceneAsset.sceneFile selects any external scene file. The native host owns
+    its ServiceRef incarnation and samples its UTC epoch once at startup. Supervisor supplies the private runtime and ROS
+    directories. Both cpu and auto select CPU sensing. Explicit GPU requests fail before sensor registration.
+    The management socket provides the xgc2.chassis.hold capability for Scout and Mecanum entities.
+  smoke_test: /opt/xgc2/xsim/bin/xsim --help
+ownership:
+  paths:
+  - /opt/xgc2/xsim
+  - /usr/share/xgc2/process-definitions/xsim-world.json
+release:
+  apt_versions:
+    focal: 1.4.0-11
+  ci_workflow: ci.yml
+  dependency_policy:
+    xgc-chassis-hold: rebuild
+    xgc-math: rebuild
+    xgc-ros-msgs: rebuild
+    xgc-xrpc: rebuild
+  ref: main
+  repository: XGroundControl/XSim
+  requires:
+  - xgc-math
+  - xgc-chassis-hold
+  - xgc-xrpc
+  - xgc-ros-msgs
+  workflow: release.yml

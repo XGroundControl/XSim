@@ -1,0 +1,23 @@
+{
+  "schema": "xgc2.scene.compiled.v1",
+  "id": "yard",
+  "frame": "world",
+  "ground": {"mode": "default_plane", "z": 0},
+  "geometries": [{"type": "box", "size": [1, 6, 4]}],
+  "models": {
+    "wall": {
+      "parts": [{
+        "id": "body",
+        "geometryIndex": 0,
+        "pose": {"position": [0, 0, 0], "orientation": [0, 0, 0, 1]}
+      }]
+    }
+  },
+  "obstacles": [{
+    "id": "wall-1",
+    "name": "Wall",
+    "model": "wall",
+    "pose": {"position": [5, 0, 0], "orientation": [0, 0, 0, 1]},
+    "motion": {"type": "hold"}
+  }]
+}

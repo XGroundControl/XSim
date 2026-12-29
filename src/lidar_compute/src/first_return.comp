@@ -1,0 +1,126 @@
+#version 430 core
+// SPDX-License-Identifier: LicenseRef-XGC-NonCommercial-1.0
+// One invocation owns one beam. Trace in metres and preserve the first
+// contact even if it lies inside the sensor's blind zone.
+layout(local_size_x=64) in;
+struct Node { dvec4 loSkip; dvec4 hiLeaf; };
+struct Solid { dvec4 centreTag; dvec4 extent; dvec4 x; dvec4 y; dvec4 z; };
+struct Pose { dvec4 centreFirst; dvec4 xCount; dvec4 y; dvec4 z; };
+struct Peer { dvec4 centreRadius; dvec4 identity; };
+layout(std430,binding=0) readonly buffer Index { Node nodes[]; };
+layout(std430,binding=1) readonly buffer Geometry { Solid solids[]; };
+layout(std430,binding=2) readonly buffer Directions { dvec4 pattern[]; };
+layout(std430,binding=3) readonly buffer Input { Pose poses[]; };
+layout(std430,binding=4) readonly buffer Fleet { Peer peers[]; };
+layout(std430,binding=5) writeonly buffer Output { dvec2 returns[]; };
+layout(std430,binding=6) readonly buffer Walls { dvec4 planes[]; };
+uniform uint rays;
+uniform uint treeSize;
+uniform double horizon;
+const double farAway=1.0e100LF;
+
+bool slab(double p,double v,double low,double high,inout double enter,inout double leave) {
+    if(v==0.0LF) return low<=p && p<=high;
+    double a=(low-p)/v,b=(high-p)/v;
+    enter=max(enter,min(a,b));
+    leave=min(leave,max(a,b));
+    return enter<=leave;
+}
+bool visible(Node n,dvec3 o,dvec3 d,double limit) {
+    double a=0.0LF,b=limit;
+    for(int k=0;k<3;k++)
+        if(!slab(o[k],d[k],n.loSkip[k],n.hiLeaf[k],a,b)) return false;
+    return true;
+}
+double crossing(double a,double b) {
+    return a>=0.0LF?a:(b>=0.0LF?b:farAway);
+}
+// Solve a*t^2 + 2*b*t + c = 0. Choose the root pair without
+// subtracting nearly equal numbers on the side facing the ray origin.
+bool roots(double a,double b,double c,out double low,out double high) {
+    double disc=b*b-a*c;
+    if(a<=0.0LF || disc<0.0LF) return false;
+    double q=-b-(b>=0.0LF?sqrt(disc):-sqrt(disc));
+    if(q==0.0LF){low=0.0LF;high=0.0LF;return true;}
+    low=min(q/a,c/q);high=max(q/a,c/q);return true;
+}
+double ball(dvec3 p,dvec3 v,double radius) {
+    double a,b;
+    if(!roots(dot(v,v),dot(p,v),dot(p,p)-radius*radius,a,b)) return farAway;
+    return crossing(a,b);
+}
+double boundedTube(dvec3 p,dvec3 v,double radius,double halfLength,bool roundEnds) {
+    double a,b;
+    double best=farAway;
+    if(roots(dot(v.xy,v.xy),dot(p.xy,v.xy),dot(p.xy,p.xy)-radius*radius,a,b)) {
+        if(a>=0.0LF && abs(p.z+v.z*a)<=halfLength) best=a;
+        if(b>=0.0LF && abs(p.z+v.z*b)<=halfLength) best=min(best,b);
+    }
+    for(int k=-1;k<=1;k+=2) {
+        double side=double(k),cap=halfLength*side;
+        if(roundEnds) {
+            dvec3 pc=p-dvec3(0,0,cap);
+            if(roots(dot(v,v),dot(pc,v),dot(pc,pc)-radius*radius,a,b)) {
+                if(a>=0.0LF && (pc.z+a*v.z)*side>=0.0LF) best=min(best,a);
+                if(b>=0.0LF && (pc.z+b*v.z)*side>=0.0LF) best=min(best,b);
+            }
+        } else if(v.z!=0.0LF) {
+            double t=(cap-p.z)/v.z;
+            dvec2 xy=p.xy+t*v.xy;
+            if(t>=0.0LF && dot(xy,xy)<=radius*radius) best=min(best,t);
+        }
+    }
+    return best;
+}
+double surface(Solid s,dvec3 o,dvec3 d) {
+    int tag=int(s.centreTag.w);
+    dvec3 delta=o-s.centreTag.xyz;
+    if(tag==1) return ball(delta,d,s.extent.x);
+    dmat3 basis=dmat3(s.x.xyz,s.y.xyz,s.z.xyz);
+    dvec3 p=delta*basis,v=d*basis;
+    if(tag==2 || tag==3) return boundedTube(p,v,s.extent.x,s.extent.y,tag==3);
+    if(tag==4) return ball(p/s.extent.xyz,v/s.extent.xyz,1.0LF);
+    double a=-farAway,b=farAway;
+    if(tag==0) {
+        for(int k=0;k<3;k++)
+            if(!slab(p[k],v[k],-s.extent[k],s.extent[k],a,b)) return farAway;
+    } else if(tag==5) {
+        int start=int(s.extent.x),stop=start+int(s.extent.y);
+        for(int j=start;j<stop;j++) {
+            dvec4 f=planes[j];
+            double denom=dot(v,f.xyz),residual=f.w-dot(p,f.xyz);
+            if(denom<0.0LF) a=max(a,residual/denom);
+            else if(denom>0.0LF) b=min(b,residual/denom);
+            else if(residual<0.0LF) return farAway;
+            if(a>b) return farAway;
+        }
+    } else return farAway;
+    return crossing(a,b);
+}
+void main(){
+    uint beam=gl_GlobalInvocationID.x;
+    if(beam>=rays) return;
+    uint row=gl_GlobalInvocationID.y;
+    Pose s=poses[row];
+    dvec3 o=s.centreFirst.xyz;
+    dvec3 d=dmat3(s.xCount.xyz,s.y.xyz,s.z.xyz)*pattern[beam].xyz;
+    double best=farAway;
+    int id=-1;
+    uint i=0u;
+    while(i<treeSize) {
+        Node n=nodes[i];
+        if(!visible(n,o,d,min(best,horizon))) {
+            i=uint(n.loSkip.w);
+        } else {
+            if(n.hiLeaf.w>=0.0LF) best=min(best,surface(solids[uint(n.hiLeaf.w)],o,d));
+            ++i;
+        }
+    }
+    uint first=uint(s.centreFirst.w),end=first+uint(s.xCount.w);
+    for(i=first;i<end;i++) {
+        Peer body=peers[i];
+        double t=ball(o-body.centreRadius.xyz,d,body.centreRadius.w);
+        if(t<best) {best=t;id=int(body.identity.x);}
+    }
+    returns[row*rays+beam]=best<=horizon?dvec2(best,double(id)):dvec2(horizon,-2.0LF);
+}
