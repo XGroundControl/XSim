@@ -1,0 +1,17 @@
+XSim
+
+Copyright 2026 XGC Team contributors. The accompanying LICENSE applies
+only to original XGC material. Third-party files retain their terms.
+
+The PX4 1.12.3 flight model uses code from PX4, ECL and Matrix.
+Their original licenses are included below and in the source tree.
+Source https://github.com/PX4/PX4-Autopilot/tree/v1.12.3
+
+Geometry terms and build dependencies are listed in the package copyright.
+
+The FS150 SDF adapts the Iris simulation model from PX4 Gazebo Classic.
+See LICENSES/PX4-SITL-BSD.txt and the original model at
+https://github.com/PX4/PX4-SITL_gazebo-classic/tree/9a5f62692222d009ee81aadb561b00f0b4e90886/models/iris
+The bundled PX4 platform header uses a relative POSIX storage root.
+The file manifest records original and adapted hashes for that header.
+The XSim compute backend is original XGC code under LICENSE.
